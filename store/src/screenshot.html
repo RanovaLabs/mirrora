@@ -1,0 +1,22 @@
+<!doctype html><html><head>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500&display=block" rel="stylesheet">
+<style>
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden}
+body{background:radial-gradient(70% 90% at 50% 0%,#2a3466 0%,#141a35 55%,#0b0e1d 100%);font-family:Inter,sans-serif;color:#F5F1E8;position:relative}
+.cap{position:absolute;top:58px;left:0;right:0;text-align:center}
+h1{font-family:Fraunces,serif;font-weight:600;font-size:68px;line-height:1.05;margin:0;letter-spacing:-.01em}
+p{font-size:30px;color:rgba(245,241,232,.72);margin:16px 0 0}
+.tv{position:absolute;left:50%;top:262px;width:1360px;height:765px;transform:translateX(-50%);border-radius:18px;padding:14px;background:#05060c;
+ box-shadow:0 0 0 2px rgba(245,241,232,.08),0 40px 90px rgba(0,0,0,.55),0 0 120px rgba(224,168,74,.10)}
+.tv img{width:100%;height:100%;display:block;border-radius:6px}
+.amber{color:#E0A84A}
+</style></head><body>
+<div class="cap"><h1 id="h"></h1><p id="s"></p></div>
+<div class="tv"><img id="i"></div>
+<script>
+const q=new URLSearchParams(location.search);
+document.getElementById('h').innerHTML=q.get('h');
+document.getElementById('s').textContent=q.get('s');
+document.getElementById('i').src=q.get('i');
+document.fonts.ready.then(()=>document.title='ready');
+</script></body></html>

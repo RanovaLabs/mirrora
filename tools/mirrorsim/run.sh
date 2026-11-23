@@ -22,4 +22,4 @@ PORT=$($ADB -e logcat -d | grep -o "AirPlay control server listening on port: [0
 [ -n "$PORT" ] || { echo "No control port in logcat: relaunch Mirrora (or reinstall) and retry."; exit 1; }
 $ADB -e forward tcp:7200 tcp:$PORT >/dev/null
 python3 $HERE/handshake_test.py 7200
-$JAVA_HOME/bin/java -cp $CP:$OUT MirrorSim 7200 $ADB $OUT/test.h264 ${HOLD:-6} $1
+$JAVA_HOME/bin/java -cp $CP:$OUT MirrorSim 7200 $ADB ${STREAM:-$OUT/test.h264} ${HOLD:-6} $1

@@ -1,0 +1,64 @@
+<!doctype html><html><head>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=block" rel="stylesheet">
+<style>
+html,body{margin:0;width:100vw;height:100vh;overflow:hidden;font-family:Inter,sans-serif}
+.status{position:absolute;top:0;left:0;right:0;height:84px;display:flex;align-items:center;justify-content:space-between;padding:0 48px;font-weight:600;font-size:32px}
+.status .r{display:flex;gap:14px;align-items:center}
+.bat{width:52px;height:24px;border:3px solid currentColor;border-radius:7px;position:relative}
+.bat:after{content:"";position:absolute;inset:3px 12px 3px 3px;background:currentColor;border-radius:3px}
+.sig{display:flex;gap:4px;align-items:flex-end}.sig i{width:7px;background:currentColor;border-radius:2px;display:block}
+</style></head><body>
+<script>
+// Original illustrations used as "photos" (no stock or Apple imagery).
+const P = {
+ beach:`<svg viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc7ea"/><stop offset="1" stop-color="#e3f4f9"/></linearGradient></defs><rect width="300" height="140" fill="url(#a)"/><circle cx="225" cy="55" r="24" fill="#fff4d2"/><rect y="135" width="300" height="80" fill="#2a9fbf"/><path d="M0 160 q40 -6 80 0 t80 0 t80 0 t80 0" stroke="#c9f1f4" stroke-width="3" fill="none"/><path d="M0 205 Q80 185 160 200 T300 192 V300 H0Z" fill="#f1d9a8"/><path d="M215 250 l-4 -95" stroke="#7a5a3a" stroke-width="6"/><path d="M211 155 q-40 -4 -60 20 M211 155 q-25 -30 -60 -25 M211 155 q25 -32 60 -25 M211 155 q40 -2 55 26" stroke="#2f7d4e" stroke-width="7" fill="none" stroke-linecap="round"/></svg>`,
+ sunset:`<svg viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3f7a"/><stop offset=".5" stop-color="#d27066"/><stop offset=".75" stop-color="#f4bb6b"/></linearGradient></defs><rect width="300" height="300" fill="url(#b)"/><circle cx="190" cy="170" r="30" fill="#fff0c8"/><path d="M0 200 L60 150 L110 180 L170 130 L230 175 L300 140 V300 H0Z" fill="#5d456c"/><path d="M0 240 L80 205 L150 235 L230 200 L300 225 V300 H0Z" fill="#33294f"/></svg>`,
+ city:`<svg viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice"><rect width="300" height="300" fill="#141a3a"/><circle cx="70" cy="70" r="20" fill="#f2efe2"/><g fill="#26305e"><rect x="10" y="150" width="45" height="150"/><rect x="60" y="110" width="40" height="190"/><rect x="105" y="170" width="50" height="130"/><rect x="160" y="90" width="38" height="210"/><rect x="203" y="140" width="45" height="160"/><rect x="252" y="120" width="48" height="180"/></g><g fill="#f5c76a">${Array.from({length:60},(_,i)=>`<rect x="${15+(i*37)%280}" y="${130+(i*53)%160}" width="6" height="8"/>`).join('')}</g></svg>`,
+ forest:`<svg viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice"><rect width="300" height="300" fill="#cfe6d2"/><circle cx="230" cy="60" r="26" fill="#fffbe6"/>${[20,70,120,170,220,270].map((x,i)=>`<path d="M${x} ${300} l-35 0 l35 -${150+(i%3)*30} l35 ${150+(i%3)*30}z" fill="${['#2e6b46','#3c8456','#24573a'][i%3]}"/>`).join('')}<rect y="270" width="300" height="30" fill="#5b7b46"/></svg>`,
+ snow:`<svg viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice"><rect width="300" height="300" fill="#a9c9ea"/><path d="M0 230 L90 90 L150 170 L210 70 L300 210 V300 H0Z" fill="#eef4fb"/><path d="M90 90 L115 130 L100 125 L90 140 L78 120Z M210 70 L240 115 L222 108 L210 125 L195 105Z" fill="#fff"/><path d="M0 260 Q150 230 300 255 V300 H0Z" fill="#dce8f4"/></svg>`,
+ lavender:`<svg viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice"><rect width="300" height="300" fill="#f6d8a8"/><circle cx="150" cy="80" r="34" fill="#fff3d6"/>${Array.from({length:9},(_,i)=>`<path d="M${-40+i*45} 300 Q${-10+i*45} 200 ${150} 150" stroke="#8a6cc4" stroke-width="16" fill="none" opacity=".85"/>`).join('')}</svg>`,
+ harbour:`<svg viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice"><rect width="300" height="300" fill="#bfe2f0"/><rect y="170" width="300" height="130" fill="#3d86a6"/><g>${[30,110,190].map((x,i)=>`<path d="M${x} 190 h70 l-12 22 h-46z" fill="${['#e2574c','#f2c14e','#ffffff'][i]}"/><path d="M${x+35} 190 v-60 l28 52z" fill="#fff"/>`).join('')}</g><g fill="#e9d5b5">${[0,40,80,120,160,200,240].map(x=>`<rect x="${x}" y="${120-(x%3)*15}" width="38" height="${50+(x%3)*15}"/>`).join('')}</g></svg>`,
+ meadow:`<svg viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice"><rect width="300" height="300" fill="#9fd3f2"/><path d="M0 170 Q150 120 300 165 V300 H0Z" fill="#7cbf5a"/><path d="M0 220 Q150 190 300 215 V300 H0Z" fill="#5fa645"/>${Array.from({length:40},(_,i)=>`<circle cx="${(i*71)%300}" cy="${200+(i*29)%95}" r="4" fill="${['#fff','#f7d046','#e86a7a'][i%3]}"/>`).join('')}</svg>`,
+ desert:`<svg viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice"><rect width="300" height="300" fill="#f7c98a"/><circle cx="80" cy="80" r="30" fill="#fff1cf"/><path d="M0 200 Q90 150 180 200 T300 190 V300 H0Z" fill="#e29a55"/><path d="M0 250 Q120 215 220 248 T300 240 V300 H0Z" fill="#c9773c"/></svg>`,
+};
+const k = new URLSearchParams(location.search).get('k');
+let html = '';
+if (k === 'gallery') {
+  const names = ['sunset','harbour','forest','city','snow','lavender','meadow','desert','beach','harbour','sunset','forest','meadow','city','snow'];
+  html = `<div style="background:#fff;width:100vw;height:100vh;color:#14161a;position:relative">
+   <div class="status"><span>18:24</span><span class="r"><span class="sig"><i style="height:10px"></i><i style="height:15px"></i><i style="height:20px"></i><i style="height:25px"></i></span><span class="bat"></span></span></div>
+   <div style="padding:120px 48px 24px"><div style="font-size:30px;color:#6b7280;font-weight:500">August 2026</div><div style="font-size:72px;font-weight:800;letter-spacing:-.02em;margin-top:6px">Cornwall</div><div style="font-size:30px;color:#6b7280;margin-top:6px">248 photos · 12 videos</div></div>
+   <div style="margin:10px 48px 0;height:620px;border-radius:28px;overflow:hidden">${P.beach}</div>
+   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 0;padding:0 8px">${names.map(n=>`<div style="aspect-ratio:1;overflow:hidden">${P[n]}</div>`).join('')}</div>
+   <div style="position:absolute;bottom:0;left:0;right:0;height:150px;background:rgba(255,255,255,.96);border-top:1px solid #e5e7eb;display:flex;justify-content:space-around;align-items:center;font-size:28px;font-weight:600;color:#9ca3af"><span style="color:#2563eb">Photos</span><span>Albums</span><span>Shared</span></div></div>`;
+} else if (k === 'video') {
+  html = `<div style="width:100vw;height:100vh;position:relative;background:#000">${P.sunset.replace('<svg','<svg style="width:100%;height:100%"')}
+   <div style="position:absolute;left:0;right:0;bottom:0;padding:40px 60px 46px;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff">
+    <div style="font-size:34px;font-weight:700">Lake District · evening drone flight</div>
+    <div style="display:flex;align-items:center;gap:26px;margin-top:22px;font-size:26px;font-weight:600">
+     <svg width="34" height="38" viewBox="0 0 10 12"><rect x="0" width="3.4" height="12" rx="1" fill="#fff"/><rect x="6.6" width="3.4" height="12" rx="1" fill="#fff"/></svg>
+     <span>1:42</span><div style="flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.35);position:relative"><div style="position:absolute;inset:0 59% 0 0;background:#fff;border-radius:4px"></div><div style="position:absolute;left:41%;top:-8px;width:24px;height:24px;border-radius:50%;background:#fff;transform:translateX(-50%)"></div></div><span>4:10</span></div></div></div>`;
+} else if (k === 'slides') {
+  html = `<div style="width:100vw;height:100vh;background:#f7f5ef;color:#1d2433;display:grid;grid-template-columns:1.2fr 1fr;grid-template-rows:100%;gap:52px;padding:70px 80px;box-sizing:border-box">
+   <div style="display:flex;flex-direction:column;min-height:0"><div style="font-size:24px;font-weight:700;color:#c98a2b;letter-spacing:.12em">FAMILY TRIP · MAY 2027</div>
+   <div style="font-size:66px;font-weight:800;letter-spacing:-.025em;line-height:1.05;margin-top:16px">Lisbon in<br>five days</div>
+   <ul style="font-size:30px;line-height:1.55;margin-top:34px;padding-left:30px;color:#374151"><li>Fly out Saturday morning</li><li>Tram 28 and the old town</li><li>Day trip to Sintra</li><li>Beach day in Cascais</li></ul>
+   <div style="margin-top:auto;font-size:22px;font-weight:700;color:#6b7280;letter-spacing:.08em">BUDGET</div>
+   <div style="display:flex;gap:16px;align-items:flex-end;height:170px;margin-top:12px">${[['Flights',62],['Hotel',100],['Food',48],['Trips',30]].map(([l,h])=>`<div style="text-align:center;font-size:22px;color:#6b7280"><div style="width:92px;height:${h*1.25}px;background:#2563eb;border-radius:10px 10px 0 0;margin-bottom:8px;opacity:${.55+h/250}"></div>${l}</div>`).join('')}</div></div>
+   <div style="border-radius:28px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.18);min-height:0">${P.harbour.replace('<svg','<svg style="width:100%;height:100%;display:block"')}</div></div>`;
+} else if (k === 'music') {
+  html = `<div style="width:100vw;height:100vh;background:linear-gradient(180deg,#3b2a6e,#14122b);color:#fff;position:relative;display:flow-root">
+   <div class="status" style="color:#fff"><span>21:07</span><span class="r"><span class="sig"><i style="height:10px"></i><i style="height:15px"></i><i style="height:20px"></i><i style="height:25px"></i></span><span class="bat"></span></span></div>
+   <div style="margin:190px 80px 0;aspect-ratio:1;border-radius:32px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.45)">
+    <svg viewBox="0 0 300 300" style="width:100%;height:100%"><defs><linearGradient id="m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a5b"/><stop offset=".5" stop-color="#d9487a"/><stop offset="1" stop-color="#5b3cc4"/></linearGradient></defs><rect width="300" height="300" fill="url(#m)"/><circle cx="150" cy="150" r="92" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/><circle cx="150" cy="150" r="60" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><circle cx="150" cy="150" r="10" fill="#fff"/><path d="M0 230 Q75 190 150 230 T300 230" stroke="#fff" stroke-opacity=".6" stroke-width="3" fill="none"/></svg></div>
+   <div style="padding:70px 80px 0"><div style="font-size:54px;font-weight:800">Golden Hour Drive</div><div style="font-size:34px;color:rgba(255,255,255,.7);margin-top:10px">Summer Roadtrip playlist</div>
+    <div style="height:10px;border-radius:5px;background:rgba(255,255,255,.25);margin-top:70px;position:relative"><div style="position:absolute;inset:0 63% 0 0;background:#fff;border-radius:5px"></div></div>
+    <div style="display:flex;justify-content:space-between;font-size:26px;color:rgba(255,255,255,.7);margin-top:16px"><span>1:18</span><span>3:32</span></div>
+    <div style="display:flex;justify-content:center;gap:110px;align-items:center;margin-top:60px">
+     <svg width="70" height="56" viewBox="0 0 20 16"><path d="M10 8 L20 0 V16Z M0 8 L10 0 V16Z" fill="#fff"/></svg>
+     <svg width="110" height="110" viewBox="0 0 12 12"><circle cx="6" cy="6" r="6" fill="#fff"/><rect x="3.8" y="3.5" width="1.4" height="5" fill="#14122b"/><rect x="6.8" y="3.5" width="1.4" height="5" fill="#14122b"/></svg>
+     <svg width="70" height="56" viewBox="0 0 20 16"><path d="M10 8 L0 0 V16Z M20 8 L10 0 V16Z" fill="#fff"/></svg></div></div></div>`;
+}
+document.body.innerHTML = html;
+document.fonts.ready.then(()=>document.title='ready');
+</script></body></html>

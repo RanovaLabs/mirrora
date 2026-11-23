@@ -64,9 +64,10 @@ First release of Mirrora: screen mirroring from iPhone, iPad and Mac to Android 
 - App icon 512×512: graphics/icon-512.png
 - Feature graphic 1024×500: graphics/feature-graphic-1024x500.png
 - TV banner 1280×720: graphics/tv-banner-1280x720.png
-- TV screenshots 1920×1080: screenshots/1-mirroring-landscape.png, 2-mirroring-portrait.png,
-  3-ready-screen.png. Captured from the release build on the Android TV 16 emulator; the
-  mirrored pictures are original artwork streamed through the real FairPlay/H.264 pipeline.
+- TV and phone screenshots 1920×1080: screenshots/1-photos … 5-ready.png. Each frames a genuine capture
+  from the release build on the Android TV 16 emulator: phone/iPad content (original designs in
+  src/content.html, no Apple UI) streamed through the real FairPlay/H.264 pipeline with
+  tools/mirrorsim, then captioned with src/screenshot.html.
 
 ## App content answers
 - Privacy policy: URL above
