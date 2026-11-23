@@ -7,6 +7,7 @@ be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHA
 FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License (included below).
 
 Copyright (C) 2026 Ranova Labs Ltd
+
 Source code: https://github.com/RanovaLabs/mirrora
 
 AirPlay, iPhone, iPad and Mac are trademarks of Apple Inc., registered in the U.S. and other
@@ -47,9 +48,6 @@ Netty — Apache License 2.0
 JmDNS — Apache License 2.0
   https://github.com/jmdns/jmdns
 
-logback-android — Apache License 2.0 (as published), based on logback by QOS.ch
-  https://github.com/tony19/logback-android
-
 AndroidX Media3 (ExoPlayer) — Apache License 2.0
   Copyright The Android Open Source Project. https://github.com/androidx/media
 
@@ -79,7 +77,7 @@ DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------------------
-APACHE LICENSE 2.0 (Netty, JmDNS, logback-android, AndroidX Media3)
+APACHE LICENSE 2.0 (Netty, JmDNS, AndroidX Media3)
 ------------------------------------------------------------------------------------------
 
 Licensed under the Apache License, Version 2.0. You may obtain a copy of the License at

@@ -12,8 +12,8 @@ android {
         applicationId = "com.ranovalabs.mirror"
         minSdk = 24
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.0"
+        versionCode = 3
+        versionName = "1.0.1"
     }
 
     // Upload key lives outside the repo (~/.mirrora-signing/keystore.properties, or the path in
@@ -34,8 +34,11 @@ android {
 
     buildTypes {
         release {
-            // No R8: Netty and the plist/crypto libraries rely on reflection.
-            isMinifyEnabled = false
+            // R8 shrinks and obfuscates; proguard-rules.pro keeps the reflection Netty and the
+            // crypto libraries need. Play's DEX optimisation checks require obfuscation.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("upload")
         }
     }
@@ -72,7 +75,6 @@ dependencies {
     // mDNS fallback for TVs whose system responder never answers (see MdnsAdvertiser)
     implementation("org.jmdns:jmdns:3.5.12")
     implementation("org.slf4j:slf4j-api:2.0.13")
-    implementation("com.github.tony19:logback-android:3.0.0")
     compileOnly("org.projectlombok:lombok:1.18.34")
     annotationProcessor("org.projectlombok:lombok:1.18.34")
 

@@ -34,6 +34,20 @@ the file named by the `mirroraSigningProperties` Gradle property). Without it th
 
 The ALAC test fixtures in `app/src/test/resources/alac` were made with `afconvert -f caff -d alac`.
 
+Release builds are shrunk and obfuscated by R8. `app/proguard-rules.pro` keeps only the reflection
+Netty and the crypto libraries need, so check its comments before adding dependencies.
+
+### End-to-end test
+`tools/mirrorsim/run.sh` drives a running Mirrora on an emulator or TV over adb. It runs the
+AirPlay handshake (`handshake_test.py`: pairing and FairPlay against reference vectors), then
+streams FairPlay-encrypted H.264 the way iOS does (`MirrorSim.java`), and finally tears it down.
+Add `--music` to start an ALAC stream too. Run it against the **release** build before every
+upload, because R8 problems only show up at runtime.
+
+    ./gradlew compileDebugJavaWithJavac assembleRelease
+    adb install -r app/build/outputs/apk/release/app-release.apk
+    tools/mirrorsim/run.sh --music
+
 ## Layout
 - `app/src/main/java/com/ranovalabs/mirror`: the Android app. It contains the service, player
   screen, video and audio renderers, and the ALAC decoder.
@@ -42,6 +56,7 @@ The ALAC test fixtures in `app/src/test/resources/alac` were made with `afconver
   "Android port".
 - `docs/`: the website (GitHub Pages).
 - `store/`: Play Store listing text and graphics, with their HTML sources.
+- `tools/mirrorsim/`: end-to-end test sender (see above).
 
 ## Limitations
 - **Standby:** many TVs pause all apps in standby, so the TV can't be woken over the network

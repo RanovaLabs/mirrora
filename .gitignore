@@ -5,3 +5,6 @@ local.properties
 *.iml
 *.aab
 *.apk
+
+# Test sender output
+/build/
