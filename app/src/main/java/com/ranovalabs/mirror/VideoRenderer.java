@@ -207,10 +207,8 @@ final class VideoRenderer {
     }
 
     private void releaseCodec() {
-        if (outputThread != null) {
-            outputThread.interrupt();
-            outputThread = null;
-        }
+        AudioRenderer.stopAndJoin(outputThread);
+        outputThread = null;
         if (codec != null) {
             try {
                 codec.stop();

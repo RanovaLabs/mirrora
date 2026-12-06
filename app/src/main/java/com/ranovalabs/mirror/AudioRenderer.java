@@ -162,10 +162,8 @@ final class AudioRenderer {
     }
 
     synchronized void stop() {
-        if (outputThread != null) {
-            outputThread.interrupt();
-            outputThread = null;
-        }
+        stopAndJoin(outputThread);
+        outputThread = null;
         if (codec != null) {
             try {
                 codec.stop();
@@ -183,6 +181,23 @@ final class AudioRenderer {
             }
             track.release();
             track = null;
+        }
+    }
+
+    /**
+     * Stops an output thread and waits for it, so the codec isn't released while the thread is
+     * still inside a native call on it: on some TVs that aborts the whole app (seen in Play's
+     * crash reports as a destroyed mutex in ~MediaCodec).
+     */
+    static void stopAndJoin(Thread thread) {
+        if (thread == null || thread == Thread.currentThread()) {
+            return;
+        }
+        thread.interrupt();
+        try {
+            thread.join(500); // the loops poll every 20 ms
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
         }
     }
 
