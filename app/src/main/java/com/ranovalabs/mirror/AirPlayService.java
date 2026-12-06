@@ -30,12 +30,15 @@ import androidx.media3.exoplayer.ExoPlayer;
 
 import com.github.serezhka.airplay.server.AirPlayConfig;
 import com.github.serezhka.airplay.server.AirPlayServer;
+import com.github.serezhka.airplay.server.Playback;
 import com.github.serezhka.airplay.server.discovery.MdnsAdvertiser;
 
 import java.net.Inet4Address;
 import java.security.SecureRandom;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -55,6 +58,9 @@ public class AirPlayService extends Service {
         void onVideoSize(int width, int height);
 
         void onStatus(String status);
+
+        /** Show (or, with null, dismiss) the "allow this device?" prompt. */
+        void onAuthorizeRequest(Playback.Peer peer);
     }
 
     static final String EXTRA_AUTO_OPENED = "auto_opened";
@@ -84,6 +90,35 @@ public class AirPlayService extends Service {
     private int videoHeight;
     private boolean playerVisible;
     private Listener listener;
+    private Prefs prefs;
+    private AndroidPlayback playback;
+    /** The sender waiting for the user's answer, and that answer. */
+    private Playback.Peer pendingPeer;
+    private CompletableFuture<Boolean> pendingAnswer;
+    private long mirroringSince;
+
+    /**
+     * A sender that vanishes (Wi-Fi drop, phone out of range) never sends TEARDOWN. iOS sends a
+     * heartbeat every 2 s while mirroring, so this much silence means it's gone.
+     */
+    static final long SENDER_TIMEOUT_MS = 20_000;
+    /** A session at least this long counts towards the one-time rating request. */
+    private static final long COUNTED_SESSION_MS = 30_000;
+    private final Runnable watchdog = new Runnable() {
+        @Override
+        public void run() {
+            if (mode != Mode.MIRRORING || playback == null) {
+                return;
+            }
+            if (playback.silentMillis() > SENDER_TIMEOUT_MS) {
+                Log.w(TAG, "No data from the sender for " + playback.silentMillis() / 1000
+                        + " s: connection lost, back to ready");
+                restartServer();
+                return;
+            }
+            main.postDelayed(this, 2_000);
+        }
+    };
 
     /** Starts the service (and so the receiver) if it isn't running. Safe to call repeatedly. */
     static void start(Context context) {
@@ -109,6 +144,7 @@ public class AirPlayService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
+        prefs = new Prefs(this);
         startInForeground();
 
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
@@ -161,6 +197,8 @@ public class AirPlayService extends Service {
     @Override
     public void onDestroy() {
         super.onDestroy();
+        main.removeCallbacks(watchdog);
+        answerAuthorization(false);
         if (networkCallback != null) {
             ((ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE)).unregisterNetworkCallback(networkCallback);
         }
@@ -197,7 +235,78 @@ public class AirPlayService extends Service {
             if (videoWidth > 0) {
                 listener.onVideoSize(videoWidth, videoHeight);
             }
+            if (pendingPeer != null) {
+                listener.onAuthorizeRequest(pendingPeer);
+            }
         }
+    }
+
+    Prefs prefs() {
+        return prefs;
+    }
+
+    /** Applies a new name from Settings (null = the TV's own name) and re-announces. */
+    void rename(String name) {
+        prefs.setReceiverName(name);
+        String next = receiverName();
+        if (!next.equals(receiverName)) {
+            receiverName = next;
+            restartServer();
+            updateNotification();
+        }
+    }
+
+    /** The user's answer to the prompt. Allowed devices are remembered. */
+    void answerAuthorization(boolean allow) {
+        Playback.Peer peer = pendingPeer;
+        CompletableFuture<Boolean> answer = pendingAnswer;
+        pendingPeer = null;
+        pendingAnswer = null;
+        if (answer == null) {
+            return;
+        }
+        if (allow && peer.deviceId() != null) {
+            prefs.allowDevice(peer.deviceId());
+        }
+        answer.complete(allow);
+    }
+
+    /** Called on a Netty thread when a sender starts a session. */
+    private CompletionStage<Boolean> authorize(Playback.Peer peer) {
+        if (!prefs.askBeforeConnect()
+                || (peer.deviceId() != null && prefs.allowedDevices().contains(peer.deviceId()))) {
+            return CompletableFuture.completedFuture(true);
+        }
+        CompletableFuture<Boolean> answer = new CompletableFuture<>();
+        main.post(() -> {
+            if (pendingAnswer != null) {
+                answer.complete(false); // one question at a time
+                return;
+            }
+            if (listener == null && !canAutoOpen(this)) {
+                Log.w(TAG, "Can't show the prompt for " + peer.name() + ": 'Display over other apps' is off");
+                answer.complete(false);
+                return;
+            }
+            pendingPeer = peer;
+            pendingAnswer = answer;
+            // The server gives up after a minute; drop the prompt with it.
+            answer.whenComplete((allowed, error) -> main.post(() -> {
+                if (pendingAnswer == answer) {
+                    pendingPeer = null;
+                    pendingAnswer = null;
+                }
+                if (listener != null) {
+                    listener.onAuthorizeRequest(pendingPeer);
+                }
+            }));
+            if (listener != null) {
+                listener.onAuthorizeRequest(peer);
+            } else {
+                openPlayer();
+            }
+        });
+        return answer;
     }
 
     /** Whether we may open the player screen from the background (Android 10+ restriction). */
@@ -209,7 +318,7 @@ public class AirPlayService extends Service {
 
     private void startServer() {
         setStatus(getString(R.string.status_starting));
-        AndroidPlayback playback = new AndroidPlayback(videoRenderer, audioRenderer, mediaController,
+        playback = new AndroidPlayback(videoRenderer, audioRenderer, mediaController,
                 new AndroidPlayback.Ui() {
                     @Override
                     public void onMirroringStarted() {
@@ -233,6 +342,11 @@ public class AirPlayService extends Service {
                     @Override
                     public void onAudioStopped() {
                         main.post(() -> setAudioActive(false));
+                    }
+
+                    @Override
+                    public CompletionStage<Boolean> authorize(Playback.Peer peer) {
+                        return AirPlayService.this.authorize(peer);
                     }
                 });
 
@@ -279,6 +393,14 @@ public class AirPlayService extends Service {
         });
     }
 
+    /** Drops every session and starts afresh (rename, or a sender that vanished). */
+    private void restartServer() {
+        stopServer();
+        startServer();
+        setAudioActive(false);
+        setMode(Mode.IDLE);
+    }
+
     private void stopServer() {
         AirPlayServer s = server;
         server = null;
@@ -316,7 +438,18 @@ public class AirPlayService extends Service {
         if (mode == next) {
             return;
         }
+        Mode previous = mode;
         mode = next;
+        if (next == Mode.MIRRORING) {
+            mirroringSince = android.os.SystemClock.elapsedRealtime();
+            main.removeCallbacks(watchdog);
+            main.postDelayed(watchdog, 2_000);
+        } else if (previous == Mode.MIRRORING) {
+            main.removeCallbacks(watchdog);
+            if (android.os.SystemClock.elapsedRealtime() - mirroringSince >= COUNTED_SESSION_MS) {
+                prefs.countCompletedSession();
+            }
+        }
         if (next != Mode.IDLE && !playerVisible) {
             openPlayer();
         }
@@ -419,6 +552,12 @@ public class AirPlayService extends Service {
     // --- Identity -------------------------------------------------------------------------
 
     private String receiverName() {
+        String chosen = prefs.receiverName();
+        return chosen != null ? chosen : systemName();
+    }
+
+    /** The TV's own device name, used unless the user picked another. */
+    String systemName() {
         String name = Settings.Global.getString(getContentResolver(), Settings.Global.DEVICE_NAME);
         if (name == null || name.trim().isEmpty()) {
             name = Build.MODEL;

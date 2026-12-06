@@ -18,6 +18,9 @@ final class AndroidPlayback implements Playback {
         void onAudioOnlyStarted();
 
         void onAudioStopped();
+
+        /** Asks the user whether {@code peer} may connect; complete the stage with the answer. */
+        java.util.concurrent.CompletionStage<Boolean> authorize(Peer peer);
     }
 
     private final VideoRenderer video;
@@ -27,6 +30,8 @@ final class AndroidPlayback implements Playback {
 
     private volatile boolean mirroring;
     private volatile double volume = 1.0;
+    /** When the sender last sent anything: video, audio or a control request (heartbeats). */
+    private volatile long lastActivity = android.os.SystemClock.elapsedRealtime();
 
     AndroidPlayback(VideoRenderer video, AudioRenderer audio, MediaPlayerController media, Ui ui) {
         this.video = video;
@@ -45,6 +50,7 @@ final class AndroidPlayback implements Playback {
 
     @Override
     public void onVideo(byte[] bytes) {
+        lastActivity = android.os.SystemClock.elapsedRealtime();
         video.feed(bytes);
     }
 
@@ -68,13 +74,36 @@ final class AndroidPlayback implements Playback {
 
     @Override
     public void onAudio(byte[] bytes) {
+        lastActivity = android.os.SystemClock.elapsedRealtime();
         audio.feed(bytes);
+    }
+
+    @Override
+    public void onAudioLoss(int packets) {
+        audio.feedLoss(packets);
     }
 
     @Override
     public void onAudioSrcDisconnect() {
         audio.stop();
         ui.onAudioStopped();
+    }
+
+    @Override
+    public void onControlExchange(com.github.serezhka.airplay.server.ControlExchange exchange) {
+        // iOS POSTs /feedback every 2 s while mirroring, even when the screen doesn't change.
+        lastActivity = android.os.SystemClock.elapsedRealtime();
+    }
+
+    @Override
+    public java.util.concurrent.CompletionStage<Boolean> authorize(Peer peer) {
+        lastActivity = android.os.SystemClock.elapsedRealtime();
+        return ui.authorize(peer);
+    }
+
+    /** Milliseconds since the sender last sent anything. */
+    long silentMillis() {
+        return android.os.SystemClock.elapsedRealtime() - lastActivity;
     }
 
     @Override

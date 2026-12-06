@@ -34,6 +34,8 @@ final class AudioRenderer {
     private AudioTrack track;
     private Thread outputThread;
     private CompressionType compression;
+    /** Bytes of 16-bit PCM in one packet, for filling lost packets with silence. */
+    private int silenceBytes;
     private volatile float volume = 1f;
 
     synchronized void start(AudioStreamInfo info) {
@@ -42,6 +44,7 @@ final class AudioRenderer {
         int sampleRate = sampleRate(info);
         int channels = channels(info);
         int spf = info.getSamplesPerFrame() > 0 ? info.getSamplesPerFrame() : 352;
+        silenceBytes = spf * channels * 2;
         Log.i(TAG, "Audio " + info + " -> " + sampleRate + "Hz x" + channels);
 
         track = createTrack(sampleRate, channels);
@@ -133,6 +136,20 @@ final class AudioRenderer {
             codec.queueInputBuffer(index, 0, data.length, System.nanoTime() / 1000, 0);
         } catch (IllegalStateException e) {
             Log.w(TAG, "Audio decoder rejected input", e);
+        }
+    }
+
+    /**
+     * Keeps PCM streams in time when packets were lost: each one becomes a packet of silence.
+     * The AAC decoders conceal loss themselves, so they get nothing.
+     */
+    synchronized void feedLoss(int packets) {
+        if (pcmQueue == null || silenceBytes <= 0) {
+            return;
+        }
+        byte[] silence = new byte[silenceBytes];
+        for (int i = 0; i < Math.min(packets, 16); i++) {
+            pcmQueue.offer(silence);
         }
     }
 

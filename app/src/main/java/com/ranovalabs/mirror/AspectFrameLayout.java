@@ -4,10 +4,11 @@ import android.content.Context;
 import android.util.AttributeSet;
 import android.widget.FrameLayout;
 
-/** Letterboxes its child to the mirrored stream's aspect ratio (portrait phones, rotation). */
+/** Letterboxes (or, in cover mode, crops) its child to the mirrored stream's aspect ratio (portrait phones, rotation). */
 public final class AspectFrameLayout extends FrameLayout {
 
     private float aspect; // width / height, 0 = fill
+    private boolean cover; // fill the screen, cropping the edges, instead of letterboxing
 
     public AspectFrameLayout(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -21,12 +22,19 @@ public final class AspectFrameLayout extends FrameLayout {
         }
     }
 
+    void setCover(boolean cover) {
+        if (cover != this.cover) {
+            this.cover = cover;
+            requestLayout();
+        }
+    }
+
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         if (aspect > 0) {
             int w = MeasureSpec.getSize(widthMeasureSpec);
             int h = MeasureSpec.getSize(heightMeasureSpec);
-            if ((float) w / h > aspect) {
+            if (((float) w / h > aspect) != cover) {
                 w = Math.round(h * aspect);
             } else {
                 h = Math.round(w / aspect);

@@ -24,6 +24,8 @@ public class Session {
     private final Map<String, ChannelHandlerContext> reverseContexts;
     private final Map<String, Queue<PlaylistRequest>> playlistRequests;
     private volatile HlsPlaylistState hlsPlaylistState;
+    /** Set once the user (or the policy) let this sender connect. */
+    private volatile boolean authorized;
 
     Session(String id) {
         this.id = id;
@@ -42,6 +44,10 @@ public class Session {
     public PlaylistRequest pollPlaylistRequest(String remoteUri) {
         Queue<PlaylistRequest> queue = playlistRequests.get(remoteUri);
         return queue == null ? null : queue.poll();
+    }
+
+    public void setAuthorized(boolean authorized) {
+        this.authorized = authorized;
     }
 
     public void setHlsPlaylistState(HlsPlaylistState hlsPlaylistState) {

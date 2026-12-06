@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="status_starting">रिसीवर शुरू हो रहा है…</string>
+    <string name="status_ready">तैयार · %1$s</string>
+    <string name="instructions">अपने iPhone, iPad या Mac पर कंट्रोल सेंटर → स्क्रीन मिररिंग खोलें और यह टीवी चुनें।</string>
+    <string name="status_announcing">नेटवर्क पर दिखाया जा रहा है…\n%1$s</string>
+    <string name="status_announcing_wait">Android की डिस्कवरी सेवा का इंतज़ार</string>
+    <string name="status_failed">रिसीवर शुरू नहीं हो सका: %1$s</string>
+    <string name="no_network">कोई नेटवर्क नहीं</string>
+    <string name="audio_playing">आपके Apple डिवाइस का ऑडियो चल रहा है</string>
+    <string name="channel_name">मिररिंग रिसीवर</string>
+    <string name="notification_idle">%1$s नाम से दिख रहा है</string>
+    <string name="notification_mirroring">स्क्रीन मिररिंग</string>
+    <string name="notification_video">आपके Apple डिवाइस का वीडियो चल रहा है</string>
+    <string name="overlay_hint">मिररिंग शुरू करते ही अपने-आप खुलने के लिए “दूसरे ऐप के ऊपर दिखाएं” की अनुमति दें।</string>
+    <string name="overlay_button">अनुमति दें</string>
+    <string name="overlay_adb">इस टीवी में “दूसरे ऐप के ऊपर दिखाएं” की सेटिंग नहीं है। इसे कंप्यूटर से दें:\nadb shell appops set %1$s SYSTEM_ALERT_WINDOW allow</string>
+    <string name="about_button">जानकारी</string>
+    <string name="about_title">Mirrora के बारे में</string>
+    <string name="about_body">Mirrora %1$s, Ranova Labs की ओर से\nranovalabs.github.io/mirrora · ranovalabs@icloud.com\nनिजता नीति: ranovalabs.github.io/mirrora/privacy.html\n\n</string>
+    <string name="about_close">बंद करें</string>
+    <string name="settings_button">सेटिंग</string>
+    <string name="settings_title">सेटिंग</string>
+    <string name="setting_name">टीवी का नाम: %1$s</string>
+    <string name="setting_ask">नया डिवाइस जुड़ने से पहले पूछें: %1$s</string>
+    <string name="setting_fill">पूरी स्क्रीन भरें (किनारे कटते हैं): %1$s</string>
+    <string name="setting_forget">अनुमति वाले डिवाइस भूल जाएं (%1$d)</string>
+    <string name="state_on">चालू</string>
+    <string name="state_off">बंद</string>
+    <string name="name_title">टीवी का नाम</string>
+    <string name="name_hint">आपके iPhone, iPad और Mac पर दिखता है। “%1$s” रखने के लिए खाली छोड़ें।</string>
+    <string name="save">सेव करें</string>
+    <string name="cancel">रद्द करें</string>
+    <string name="forgot_devices">अनुमति वाले डिवाइस भुला दिए गए</string>
+    <string name="ask_needs_overlay">जब कोई दूसरा ऐप स्क्रीन पर हो तब पूछने के लिए Mirrora को “दूसरे ऐप के ऊपर दिखाएं” चाहिए। तब तक Mirrora खुला न हो तो नए डिवाइस लौटा दिए जाएंगे।</string>
+    <string name="ask_title">इस डिवाइस को अनुमति दें?</string>
+    <string name="ask_body">“%1$s” इस टीवी पर अपनी स्क्रीन दिखाना चाहता है।</string>
+    <string name="ask_unknown_device">एक डिवाइस</string>
+    <string name="ask_allow">अनुमति दें</string>
+    <string name="ask_deny">मना करें</string>
+    <string name="rate_prompt">Mirrora पसंद आ रहा है? Google Play पर एक छोटी-सी रेटिंग दूसरों को इसे ढूंढने में मदद करती है।</string>
+    <string name="rate_button">Mirrora को रेट करें</string>
+    <string name="rate_later">नहीं, धन्यवाद</string>
+</resources>

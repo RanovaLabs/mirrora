@@ -14,6 +14,14 @@ your screen, photos and videos, and plays sound, including music sent straight t
   player reopens.
 - **Sound:** AAC-ELD mirroring audio via MediaCodec. ALAC music is decoded by a built-in pure-Java
   decoder (`AlacDecoder`), since Android has none; it's tested bit-exact against Apple's encoder.
+  `AudioJitterBuffer` reorders the UDP packets, survives the 16-bit sequence wrap and fills lost
+  packets with silence instead of stalling.
+- **Settings:** rename the receiver, "ask before a new device connects" (an on-screen
+  Allow/Deny that holds the sender's SETUP; allowed devices are remembered by their deviceID),
+  and fill-the-screen (crop instead of letterbox).
+- **Dropped senders:** iOS posts `/feedback` every 2 s while mirroring; after 20 s with no
+  heartbeat or data the receiver restarts and returns to Ready.
+- **Languages:** English, German, Spanish, French, Portuguese (Brazil) and Hindi.
 - **Always discoverable:** a foreground service starts at boot. It advertises over the system
   mDNS responder (NsdManager) and falls back to jmDNS on TVs whose responder never answers.
   Mirroring opens the full-screen player automatically when "Display over other apps" is
@@ -41,8 +49,12 @@ Netty and the crypto libraries need, so check its comments before adding depende
 `tools/mirrorsim/run.sh` drives a running Mirrora on an emulator or TV over adb. It runs the
 AirPlay handshake (`handshake_test.py`: pairing and FairPlay against reference vectors), then
 streams FairPlay-encrypted H.264 the way iOS does (`MirrorSim.java`), and finally tears it down.
-Add `--music` to start an ALAC stream too. Run it against the **release** build before every
-upload, because R8 problems only show up at runtime.
+Options: `--music` streams an encrypted ALAC tone whose sequence numbers wrap, with ~1% of
+packets dropped and ~2% reordered; `--no-video` for music only; `--vanish` stops sending without
+a TEARDOWN (the watchdog should return to Ready after ~20 s); `--name`/`--id` set the sender
+identity for the Allow/Deny prompt; `--remote` sets the session id. Run it against the
+**release** build before every upload, because R8 problems only show up at runtime.
+`ANDROID_SERIAL` picks the device (default `emulator-5554`).
 
     ./gradlew compileDebugJavaWithJavac assembleRelease
     adb install -r app/build/outputs/apk/release/app-release.apk
@@ -63,7 +75,8 @@ upload, because R8 problems only show up at runtime.
   the way an Apple TV can.
 - **Copy protection:** Netflix, Apple TV+ and other services block their video from being
   mirrored to anything but an Apple TV.
-- **Unofficial protocol:** the AirPlay support is reverse-engineered (legacy pairing, no PIN).
+- **Unofficial protocol:** the AirPlay support is reverse-engineered (legacy pairing, no PIN;
+  "ask before connecting" is the access control instead).
   It isn't Apple-certified and could break with a future iOS release.
 
 ## Licence

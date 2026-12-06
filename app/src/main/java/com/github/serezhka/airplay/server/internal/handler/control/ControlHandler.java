@@ -130,7 +130,7 @@ public class ControlHandler extends ChannelInboundHandlerAdapter {
                 } else if (HttpMethod.POST.equals(request.method()) && "/fp-setup".equals(request.uri())) {
                     handleFairPlaySetup(ctx, request);
                 } else if (RtspMethods.SETUP.equals(request.method())) {
-                    handleRtspSetup(ctx, request);
+                    handleRtspSetupAuthorized(ctx, request);
                 } else if (HttpMethod.POST.equals(request.method()) && "/feedback".equals(request.uri())) {
                     handleRtspFeedback(ctx, request);
                 } else if (RtspMethods.GET_PARAMETER.equals(request.method())) {
@@ -236,6 +236,82 @@ public class ControlHandler extends ChannelInboundHandlerAdapter {
         var response = new DefaultFullHttpResponse(HttpVersion.HTTP_1_1, HttpResponseStatus.OK);
         sendResponse(ctx, request, response);
     }*/
+
+    /** How long a sender waits for the user to answer the on-screen prompt. */
+    private static final long AUTHORIZE_TIMEOUT_SECONDS = 60;
+
+    /**
+     * SETUP is where a session starts using the TV, so it's the gate for "ask before new devices
+     * connect". The first SETUP of a session names the sender (deviceID, name, model); the reply
+     * is held until the user answers, then the SETUP runs or is refused with 403.
+     */
+    private void handleRtspSetupAuthorized(ChannelHandlerContext ctx, FullHttpRequest request) throws Exception {
+        var session = resolveSession(request);
+        if (session.isAuthorized()) {
+            handleRtspSetup(ctx, request);
+            return;
+        }
+        Playback.Peer peer = peerFromSetup(pendingRequestBody);
+        var decision = airPlayConsumer.authorize(peer).toCompletableFuture();
+        if (decision.isDone() && !decision.isCompletedExceptionally()) {
+            if (Boolean.TRUE.equals(decision.getNow(false))) {
+                session.setAuthorized(true);
+                handleRtspSetup(ctx, request);
+            } else {
+                refuse(ctx, request, peer);
+            }
+            return;
+        }
+        // Answer later: keep a copy of the request, whose buffer is released when we return.
+        byte[] body = pendingRequestBody;
+        FullHttpRequest held = request.replace(io.netty.buffer.Unpooled.wrappedBuffer(body));
+        log.info("Waiting for the user to allow {} ({})", peer.name(), peer.deviceId());
+        // No answer in time counts as "no" (orTimeout needs Android 12).
+        ctx.executor().schedule(() -> decision.complete(false),
+                AUTHORIZE_TIMEOUT_SECONDS, java.util.concurrent.TimeUnit.SECONDS);
+        decision.whenComplete((allowed, error) -> ctx.executor().execute(() -> {
+                    pendingRequestBody = body;
+                    try {
+                        if (Boolean.TRUE.equals(allowed) && error == null) {
+                            session.setAuthorized(true);
+                            handleRtspSetup(ctx, held);
+                        } else {
+                            refuse(ctx, held, peer);
+                        }
+                    } catch (Exception e) {
+                        log.error("SETUP after authorization failed", e);
+                        sendResponse(ctx, held, new DefaultFullHttpResponse(RtspVersions.RTSP_1_0,
+                                HttpResponseStatus.INTERNAL_SERVER_ERROR));
+                    } finally {
+                        pendingRequestBody = new byte[0];
+                        held.release();
+                    }
+                }));
+    }
+
+    private void refuse(ChannelHandlerContext ctx, FullHttpRequest request, Playback.Peer peer) {
+        log.info("Refused {} ({})", peer.name(), peer.deviceId());
+        var response = new DefaultFullHttpResponse(RtspVersions.RTSP_1_0, HttpResponseStatus.FORBIDDEN);
+        response.headers().add("CSeq", request.headers().get("CSeq", "0"));
+        response.headers().add("Server", "AirTunes/220.68");
+        sendResponse(ctx, request, response);
+    }
+
+    private static Playback.Peer peerFromSetup(byte[] body) {
+        try {
+            if (body.length > 0 && PropertyListParser.parse(body) instanceof NSDictionary d) {
+                return new Playback.Peer(string(d, "deviceID"), string(d, "name"), string(d, "model"));
+            }
+        } catch (Exception e) {
+            log.debug("SETUP body is not a property list", e);
+        }
+        return new Playback.Peer(null, null, null);
+    }
+
+    private static String string(NSDictionary d, String key) {
+        var value = d.get(key);
+        return value == null ? null : value.toJavaObject().toString();
+    }
 
     private void handleRtspSetup(ChannelHandlerContext ctx, FullHttpRequest request) throws Exception {
         var session = resolveSession(request);

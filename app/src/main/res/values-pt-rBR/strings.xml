@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="status_starting">Iniciando o receptor…</string>
+    <string name="status_ready">Pronto · %1$s</string>
+    <string name="instructions">No seu iPhone, iPad ou Mac, abra a Central de Controle → Espelhar Tela e escolha esta TV.</string>
+    <string name="status_announcing">Anunciando na rede…\n%1$s</string>
+    <string name="status_announcing_wait">aguardando o serviço de descoberta do Android</string>
+    <string name="status_failed">Não foi possível iniciar o receptor: %1$s</string>
+    <string name="no_network">sem rede</string>
+    <string name="audio_playing">Tocando o áudio do seu dispositivo Apple</string>
+    <string name="channel_name">Receptor de espelhamento</string>
+    <string name="notification_idle">Visível como %1$s</string>
+    <string name="notification_mirroring">Espelhando a tela</string>
+    <string name="notification_video">Reproduzindo vídeo do seu dispositivo Apple</string>
+    <string name="overlay_hint">Para abrir sozinho quando você começar a espelhar, permita \"Sobrepor a outros apps\".</string>
+    <string name="overlay_button">Permitir</string>
+    <string name="overlay_adb">Esta TV não tem a configuração \"Sobrepor a outros apps\". Conceda pelo computador:\nadb shell appops set %1$s SYSTEM_ALERT_WINDOW allow</string>
+    <string name="about_button">Sobre</string>
+    <string name="about_title">Sobre o Mirrora</string>
+    <string name="about_body">Mirrora %1$s da Ranova Labs\nranovalabs.github.io/mirrora · ranovalabs@icloud.com\nPolítica de privacidade: ranovalabs.github.io/mirrora/privacy.html\n\n</string>
+    <string name="about_close">Fechar</string>
+    <string name="settings_button">Configurações</string>
+    <string name="settings_title">Configurações</string>
+    <string name="setting_name">Nome da TV: %1$s</string>
+    <string name="setting_ask">Perguntar antes de um novo dispositivo conectar: %1$s</string>
+    <string name="setting_fill">Preencher a tela (corta as bordas): %1$s</string>
+    <string name="setting_forget">Esquecer dispositivos permitidos (%1$d)</string>
+    <string name="state_on">Ativado</string>
+    <string name="state_off">Desativado</string>
+    <string name="name_title">Nome da TV</string>
+    <string name="name_hint">Aparece no seu iPhone, iPad e Mac. Deixe em branco para usar \"%1$s\".</string>
+    <string name="save">Salvar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="forgot_devices">Dispositivos permitidos esquecidos</string>
+    <string name="ask_needs_overlay">Para perguntar enquanto outro app está na tela, o Mirrora precisa de \"Sobrepor a outros apps\". Até lá, novos dispositivos são recusados se o Mirrora não estiver aberto.</string>
+    <string name="ask_title">Permitir este dispositivo?</string>
+    <string name="ask_body">\"%1$s\" quer mostrar a tela dele nesta TV.</string>
+    <string name="ask_unknown_device">Um dispositivo</string>
+    <string name="ask_allow">Permitir</string>
+    <string name="ask_deny">Recusar</string>
+    <string name="rate_prompt">Gostando do Mirrora? Uma avaliação rápida no Google Play ajuda outras pessoas a encontrá-lo.</string>
+    <string name="rate_button">Avaliar o Mirrora</string>
+    <string name="rate_later">Não, obrigado</string>
+</resources>

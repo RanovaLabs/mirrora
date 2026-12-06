@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="status_starting">Démarrage du récepteur…</string>
+    <string name="status_ready">Prêt · %1$s</string>
+    <string name="instructions">Sur votre iPhone, iPad ou Mac, ouvrez le Centre de contrôle → Recopie de l\'écran et choisissez ce téléviseur.</string>
+    <string name="status_announcing">Annonce sur le réseau…\n%1$s</string>
+    <string name="status_announcing_wait">en attente du service de découverte d\'Android</string>
+    <string name="status_failed">Impossible de démarrer le récepteur : %1$s</string>
+    <string name="no_network">aucun réseau</string>
+    <string name="audio_playing">Lecture du son de votre appareil Apple</string>
+    <string name="channel_name">Récepteur de recopie</string>
+    <string name="notification_idle">Visible sous le nom %1$s</string>
+    <string name="notification_mirroring">Recopie de l\'écran</string>
+    <string name="notification_video">Lecture d\'une vidéo de votre appareil Apple</string>
+    <string name="overlay_hint">Pour qu\'il s\'ouvre tout seul au début de la recopie, autorisez « Afficher par-dessus d\'autres applis ».</string>
+    <string name="overlay_button">Autoriser</string>
+    <string name="overlay_adb">Ce téléviseur n\'a pas de réglage « Afficher par-dessus d\'autres applis ». Accordez-le depuis un ordinateur :\nadb shell appops set %1$s SYSTEM_ALERT_WINDOW allow</string>
+    <string name="about_button">À propos</string>
+    <string name="about_title">À propos de Mirrora</string>
+    <string name="about_body">Mirrora %1$s par Ranova Labs\nranovalabs.github.io/mirrora · ranovalabs@icloud.com\nPolitique de confidentialité : ranovalabs.github.io/mirrora/privacy.html\n\n</string>
+    <string name="about_close">Fermer</string>
+    <string name="settings_button">Réglages</string>
+    <string name="settings_title">Réglages</string>
+    <string name="setting_name">Nom du téléviseur : %1$s</string>
+    <string name="setting_ask">Demander avant qu\'un nouvel appareil se connecte : %1$s</string>
+    <string name="setting_fill">Remplir l\'écran (rogne les bords) : %1$s</string>
+    <string name="setting_forget">Oublier les appareils autorisés (%1$d)</string>
+    <string name="state_on">Oui</string>
+    <string name="state_off">Non</string>
+    <string name="name_title">Nom du téléviseur</string>
+    <string name="name_hint">Affiché sur votre iPhone, iPad et Mac. Laissez vide pour utiliser « %1$s ».</string>
+    <string name="save">Enregistrer</string>
+    <string name="cancel">Annuler</string>
+    <string name="forgot_devices">Appareils autorisés oubliés</string>
+    <string name="ask_needs_overlay">Pour demander pendant qu\'une autre appli est à l\'écran, Mirrora a besoin de « Afficher par-dessus d\'autres applis ». D\'ici là, les nouveaux appareils sont refusés si Mirrora n\'est pas ouverte.</string>
+    <string name="ask_title">Autoriser cet appareil ?</string>
+    <string name="ask_body">« %1$s » souhaite afficher son écran sur ce téléviseur.</string>
+    <string name="ask_unknown_device">Un appareil</string>
+    <string name="ask_allow">Autoriser</string>
+    <string name="ask_deny">Refuser</string>
+    <string name="rate_prompt">Vous aimez Mirrora ? Une note rapide sur Google Play aide d\'autres personnes à la trouver.</string>
+    <string name="rate_button">Noter Mirrora</string>
+    <string name="rate_later">Non merci</string>
+</resources>

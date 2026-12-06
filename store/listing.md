@@ -35,6 +35,9 @@ WHAT YOU GET FOR THAT
 • Always ready: starts with your TV and waits quietly in the background
 • Pops up when you start mirroring, steps aside when you stop
 • Private by design: nothing you mirror is recorded or leaves your home network
+• Name your TV: choose what it's called in Control Center
+• Ask first, if you like: the TV can check before a new device shows its screen
+• Fill the screen when you'd rather not see black bars
 
 WHY "FREE FOREVER" IS MORE THAN A PROMISE
 Promises can be broken. Licences are harder to argue with. Mirrora is open source under the GNU GPL v3, and every line of it is public at github.com/RanovaLabs/mirrora. Anyone can read it, build it and share it, and because it's built on other GPL software, it can never be turned into a closed, paid app. Free isn't a launch offer here. It's poured into the foundations.
@@ -50,6 +53,13 @@ Mirrora is made by a small studio, and every report gets read. If something does
 Help and setup tips: ranovalabs.github.io/mirrora/support.html
 
 AirPlay, iPhone, iPad and Mac are trademarks of Apple Inc., registered in the U.S. and other countries. Mirrora is an independent app by Ranova Labs and is not affiliated with, sponsored or endorsed by Apple Inc.
+
+## Release notes (1.1)
+• Fixed: music and mirroring audio could go silent after a few minutes
+• Smoother sound on busy Wi-Fi: lost packets no longer cause clicks or stalls
+• If your phone drops off the Wi-Fi, the TV now returns to the ready screen by itself
+• New Settings: rename your TV, ask before a new device connects, fill the screen
+• Now in German, Spanish, French, Portuguese (Brazil) and Hindi
 
 ## Release notes (1.0)
 First release of Mirrora: screen mirroring from iPhone, iPad and Mac to Android TV and Google TV.

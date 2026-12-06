@@ -17,6 +17,10 @@ public interface Playback {
 
     void onAudioSrcDisconnect();
 
+    /** {@code packets} audio packets were lost on the network; the renderer may fill the gap. */
+    default void onAudioLoss(int packets) {
+    }
+
     default void onPlaylist(String playlistUri) {
     }
 
@@ -44,6 +48,18 @@ public interface Playback {
     }
 
     default void onControlExchange(ControlExchange exchange) {
+    }
+
+    /** A sender about to start a session, from the first RTSP SETUP. Any field may be null. */
+    record Peer(String deviceId, String name, String model) {
+    }
+
+    /**
+     * Whether {@code peer} may connect. The answer may come later (an on-screen prompt); the
+     * sender waits for it. Called once per session.
+     */
+    default java.util.concurrent.CompletionStage<Boolean> authorize(Peer peer) {
+        return java.util.concurrent.CompletableFuture.completedFuture(true);
     }
 
     default Playback.Info info() {

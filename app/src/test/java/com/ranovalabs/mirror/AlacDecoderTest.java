@@ -46,6 +46,39 @@ public class AlacDecoderTest {
         assertTrue(written == 0);
     }
 
+    /** AirPlay senders may send ALAC's "uncompressed" frames; MirrorSim does. */
+    @Test
+    public void decodesUncompressedFrame() {
+        java.nio.ByteBuffer cookie = java.nio.ByteBuffer.allocate(24);
+        cookie.putInt(352).put((byte) 0).put((byte) 16).put((byte) 40).put((byte) 10).put((byte) 14)
+                .put((byte) 2).putShort((short) 255).putInt(0).putInt(0).putInt(44100);
+        AlacDecoder decoder = new AlacDecoder(cookie.array());
+        int[] bits = {0};
+        java.io.ByteArrayOutputStream frame = new java.io.ByteArrayOutputStream();
+        long[] acc = {0};
+        java.util.function.BiConsumer<Integer, Integer> put = (value, n) -> {
+            for (int b = n - 1; b >= 0; b--) {
+                acc[0] = (acc[0] << 1) | ((value >> b) & 1);
+                if (++bits[0] % 8 == 0) frame.write((int) acc[0] & 0xFF);
+            }
+        };
+        put.accept(1, 3); put.accept(0, 4); put.accept(0, 12); put.accept(0, 1); put.accept(0, 2); put.accept(1, 1);
+        byte[] expected = new byte[352 * 4];
+        for (int i = 0; i < 352; i++) {
+            int l = (i * 97) - 17000, r = 12000 - i * 61;
+            put.accept(l & 0xFFFF, 16);
+            put.accept(r & 0xFFFF, 16);
+            expected[i * 4] = (byte) l; expected[i * 4 + 1] = (byte) (l >> 8);
+            expected[i * 4 + 2] = (byte) r; expected[i * 4 + 3] = (byte) (r >> 8);
+        }
+        put.accept(7, 3);
+        while (bits[0] % 8 != 0) put.accept(0, 1);
+        byte[] packet = frame.toByteArray();
+        byte[] out = new byte[decoder.maxOutputBytes()];
+        int written = decoder.decode(packet, packet.length, out);
+        assertArrayEquals(expected, Arrays.copyOf(out, written));
+    }
+
     private void assertBitExact(String name) throws IOException {
         Caf caf = Caf.parse(resource(name + ".caf"));
         byte[] expected = resource(name + ".raw");

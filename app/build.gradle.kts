@@ -12,8 +12,8 @@ android {
         applicationId = "com.ranovalabs.mirror"
         minSdk = 24
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.0.1"
+        versionCode = 4
+        versionName = "1.1"
     }
 
     // Upload key lives outside the repo (~/.mirrora-signing/keystore.properties, or the path in

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="status_starting">Empfänger wird gestartet…</string>
+    <string name="status_ready">Bereit · %1$s</string>
+    <string name="instructions">Öffne auf deinem iPhone, iPad oder Mac das Kontrollzentrum → Bildschirmsynchronisierung und wähle diesen Fernseher.</string>
+    <string name="status_announcing">Wird im Netzwerk angekündigt…\n%1$s</string>
+    <string name="status_announcing_wait">warte auf den Android-Erkennungsdienst</string>
+    <string name="status_failed">Der Empfänger konnte nicht starten: %1$s</string>
+    <string name="no_network">kein Netzwerk</string>
+    <string name="audio_playing">Audio von deinem Apple-Gerät wird abgespielt</string>
+    <string name="channel_name">Spiegelungsempfänger</string>
+    <string name="notification_idle">Sichtbar als %1$s</string>
+    <string name="notification_mirroring">Bildschirmsynchronisierung</string>
+    <string name="notification_video">Video von deinem Apple-Gerät wird abgespielt</string>
+    <string name="overlay_hint">Damit Mirrora sich beim Spiegeln automatisch öffnet, erlaube „Über anderen Apps einblenden“.</string>
+    <string name="overlay_button">Erlauben</string>
+    <string name="overlay_adb">Dieser Fernseher hat keine Einstellung für „Über anderen Apps einblenden“. Erteile sie von einem Computer aus:\nadb shell appops set %1$s SYSTEM_ALERT_WINDOW allow</string>
+    <string name="about_button">Info</string>
+    <string name="about_title">Über Mirrora</string>
+    <string name="about_body">Mirrora %1$s von Ranova Labs\nranovalabs.github.io/mirrora · ranovalabs@icloud.com\nDatenschutzerklärung: ranovalabs.github.io/mirrora/privacy.html\n\n</string>
+    <string name="about_close">Schließen</string>
+    <string name="settings_button">Einstellungen</string>
+    <string name="settings_title">Einstellungen</string>
+    <string name="setting_name">Name des Fernsehers: %1$s</string>
+    <string name="setting_ask">Vor dem Verbinden neuer Geräte fragen: %1$s</string>
+    <string name="setting_fill">Bildschirm füllen (schneidet die Ränder ab): %1$s</string>
+    <string name="setting_forget">Erlaubte Geräte vergessen (%1$d)</string>
+    <string name="state_on">An</string>
+    <string name="state_off">Aus</string>
+    <string name="name_title">Name des Fernsehers</string>
+    <string name="name_hint">Wird auf deinem iPhone, iPad und Mac angezeigt. Leer lassen für „%1$s“.</string>
+    <string name="save">Speichern</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="forgot_devices">Erlaubte Geräte vergessen</string>
+    <string name="ask_needs_overlay">Um auch über anderen Apps fragen zu können, braucht Mirrora „Über anderen Apps einblenden“. Bis dahin werden neue Geräte abgewiesen, wenn Mirrora nicht geöffnet ist.</string>
+    <string name="ask_title">Dieses Gerät erlauben?</string>
+    <string name="ask_body">„%1$s“ möchte seinen Bildschirm auf diesem Fernseher zeigen.</string>
+    <string name="ask_unknown_device">Ein Gerät</string>
+    <string name="ask_allow">Erlauben</string>
+    <string name="ask_deny">Ablehnen</string>
+    <string name="rate_prompt">Gefällt dir Mirrora? Eine kurze Bewertung bei Google Play hilft anderen, die App zu finden.</string>
+    <string name="rate_button">Mirrora bewerten</string>
+    <string name="rate_later">Nein danke</string>
+</resources>

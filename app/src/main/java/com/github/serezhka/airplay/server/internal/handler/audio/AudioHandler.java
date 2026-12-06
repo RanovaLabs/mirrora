@@ -5,53 +5,48 @@ import com.github.serezhka.airplay.server.Playback;
 import com.github.serezhka.airplay.server.internal.packet.AudioPacket;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandlerAdapter;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Arrays;
 
 @Slf4j
-@RequiredArgsConstructor
 public class AudioHandler extends ChannelInboundHandlerAdapter {
 
     private final FairPlaySession airPlay;
     private final Playback dataConsumer;
+    private final AudioJitterBuffer jitter;
+    private long lostTotal;
 
-    private final AudioPacket[] buffer = new AudioPacket[512];
+    public AudioHandler(FairPlaySession airPlay, Playback dataConsumer) {
+        this.airPlay = airPlay;
+        this.dataConsumer = dataConsumer;
+        this.jitter = new AudioJitterBuffer(new AudioJitterBuffer.Sink() {
+            @Override
+            public void onPacket(Object packet) {
+                play((AudioPacket) packet);
+            }
 
-    private int prevSeqNum;
-    private int packetsInBuffer;
-
-    @Override
-    public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
-        AudioPacket packet = (AudioPacket) msg;
-
-        // TODO handle bad cases (missing packets, curSeqNum - prevSeqNum > buffer.length, ...)
-        int curSeqNum = packet.getSequenceNumber();
-        if (curSeqNum <= prevSeqNum) {
-            return;
-        }
-
-        buffer[curSeqNum % buffer.length] = packet;
-        packetsInBuffer++;
-
-        while (dequeue(curSeqNum)) {
-            curSeqNum++;
-        }
+            @Override
+            public void onLost(int count) {
+                lostTotal += count;
+                log.info("Audio: {} packet(s) lost, filling the gap ({} lost this stream)", count, lostTotal);
+                dataConsumer.onAudioLoss(count);
+            }
+        });
     }
 
-    private boolean dequeue(int curSeqNo) throws Exception {
-        if (curSeqNo - prevSeqNum == 1 || prevSeqNum == 0) {
-            AudioPacket audioPacket = buffer[curSeqNo % buffer.length];
-            if (audioPacket != null && audioPacket.isAvailable()) {
-                airPlay.decryptAudio(audioPacket.getEncodedAudio(), audioPacket.getEncodedAudioSize());
-                dataConsumer.onAudio(Arrays.copyOfRange(audioPacket.getEncodedAudio(), 0, audioPacket.getEncodedAudioSize()));
-                audioPacket.available(false);
-                prevSeqNum = curSeqNo;
-                packetsInBuffer--;
-                return true;
-            }
+    @Override
+    public void channelRead(ChannelHandlerContext ctx, Object msg) {
+        AudioPacket packet = (AudioPacket) msg;
+        jitter.push(packet.getSequenceNumber(), packet);
+    }
+
+    private void play(AudioPacket packet) {
+        try {
+            airPlay.decryptAudio(packet.getEncodedAudio(), packet.getEncodedAudioSize());
+            dataConsumer.onAudio(Arrays.copyOfRange(packet.getEncodedAudio(), 0, packet.getEncodedAudioSize()));
+        } catch (Exception e) {
+            log.warn("Dropping an audio packet that failed to decrypt", e);
         }
-        return false;
     }
 }

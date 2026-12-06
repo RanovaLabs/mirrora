@@ -45,7 +45,16 @@ public class RtspMediaSetup {
     }
 
     public Optional<MediaStreamInfo> teardown(InputStream rtspTeardownPayload) throws Exception {
-        var teardown = (NSDictionary) BinaryPropertyListParser.parse(rtspTeardownPayload);
+        var buffer = new java.io.ByteArrayOutputStream();
+        byte[] chunk = new byte[1024];
+        for (int n; (n = rtspTeardownPayload.read(chunk)) > 0; ) { // readAllBytes needs Android 13
+            buffer.write(chunk, 0, n);
+        }
+        byte[] body = buffer.toByteArray();
+        if (body.length == 0) {
+            return Optional.empty(); // no streams named: tear the whole session down
+        }
+        var teardown = (NSDictionary) BinaryPropertyListParser.parse(body);
         if (log.isDebugEnabled()) {
             log.debug("RTSP TEARDOWN streams:\n{}", teardown.toXMLPropertyList());
         }

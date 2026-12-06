@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Mirrora</string>
+    <string name="app_name" translatable="false">Mirrora</string>
     <string name="status_starting">Starting receiver…</string>
     <string name="status_ready">Ready · %1$s</string>
     <string name="instructions">On your iPhone, iPad or Mac, open Control Center → Screen Mirroring and pick this TV.</string>
@@ -19,4 +19,26 @@
     <string name="about_title">About Mirrora</string>
     <string name="about_body">Mirrora %1$s by Ranova Labs\nranovalabs.github.io/mirrora · ranovalabs@icloud.com\nPrivacy policy: ranovalabs.github.io/mirrora/privacy.html\n\n</string>
     <string name="about_close">Close</string>
+    <string name="settings_button">Settings</string>
+    <string name="settings_title">Settings</string>
+    <string name="setting_name">TV name: %1$s</string>
+    <string name="setting_ask">Ask before a new device connects: %1$s</string>
+    <string name="setting_fill">Fill the screen (crops the edges): %1$s</string>
+    <string name="setting_forget">Forget allowed devices (%1$d)</string>
+    <string name="state_on">On</string>
+    <string name="state_off">Off</string>
+    <string name="name_title">TV name</string>
+    <string name="name_hint">Shown on your iPhone, iPad and Mac. Leave empty to use “%1$s”.</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="forgot_devices">Allowed devices forgotten</string>
+    <string name="ask_needs_overlay">To ask while another app is on screen, Mirrora needs “Display over other apps”. Until then, new devices are turned away unless Mirrora is open.</string>
+    <string name="ask_title">Allow this device?</string>
+    <string name="ask_body">“%1$s” wants to show its screen on this TV.</string>
+    <string name="ask_unknown_device">A device</string>
+    <string name="ask_allow">Allow</string>
+    <string name="ask_deny">Deny</string>
+    <string name="rate_prompt">Enjoying Mirrora? A quick rating on Google Play helps other people find it.</string>
+    <string name="rate_button">Rate Mirrora</string>
+    <string name="rate_later">No thanks</string>
 </resources>
