@@ -31,8 +31,9 @@
 
   <h2>Installing the APK on a TV</h2>
   <ol>
-    <li>Open this page in a browser on the TV and choose the download, or copy the APK over on a USB stick.</li>
-    <li>Open the file. If the TV asks, allow that browser or file manager to <em>install unknown apps</em>.</li>
+    <li>On the TV, install the free <a href="https://play.google.com/store/apps/details?id=com.esaba.downloader">Downloader</a> app and enter <strong>ranovalabs.github.io/mirrora/download</strong>. Choose <strong>Download APK</strong>, and the install screen opens when it finishes.</li>
+    <li>No Downloader? Use any browser on the TV, or copy the APK over on a USB stick, then open the file.</li>
+    <li>If the TV asks, allow that app to <em>install unknown apps</em>.</li>
     <li>Open Mirrora once. From then on it runs in the background and starts with your TV.</li>
   </ol>
   <div class="note"><strong>Updates.</strong> Mirrora never updates itself. This APK has the same signature as the Google Play version, so you can move to Google Play at any time without uninstalling it. If you don't use Play, come back here for new versions.</div>
@@ -43,5 +44,17 @@
   <p class="rl-note">AirPlay, iPhone, iPad and Mac are trademarks of Apple Inc. Mirrora is not affiliated with or endorsed by Apple Inc.</p>
   <p class="rl-legal">&copy; 2026 Ranova Labs Ltd &middot; Registered in England and Wales, company number 17500622 &middot; <a href="mailto:ranovalabs@icloud.com">ranovalabs@icloud.com</a></p>
 </div></div>
+<script>
+// A page can't open a finished download, so say what to do next.
+document.querySelectorAll('.apk').forEach(function (a) {
+  a.addEventListener('click', function () {
+    var note = a.querySelector('small');
+    note.setAttribute('role', 'status');
+    note.textContent = /Android/i.test(navigator.userAgent)
+      ? 'Downloading… When it finishes, choose Open, then Install.'
+      : 'Downloading… Copy it to your TV, then open it to install.';
+  });
+});
+</script>
 </body>
 </html>
