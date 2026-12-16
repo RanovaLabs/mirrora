@@ -6,6 +6,7 @@ Mirrora runs on the TV as a receiver for the Screen Mirroring button in Control 
 your screen, photos and videos, and plays sound, including music sent straight to the TV.
 
 - **Google Play:** https://play.google.com/store/apps/details?id=com.ranovalabs.mirror
+- **APK download:** https://ranovalabs.github.io/mirrora/download.html
 - **Website, support and privacy:** https://ranovalabs.github.io/mirrora/
 
 ## Features
@@ -44,6 +45,12 @@ The ALAC test fixtures in `app/src/test/resources/alac` were made with `afconver
 
 Release builds are shrunk and obfuscated by R8. `app/proguard-rules.pro` keeps only the reflection
 Netty and the crypto libraries need, so check its comments before adding dependencies.
+
+### Publishing the APK
+Download the **signed, universal APK** for the version from Play Console (App bundle explorer →
+Downloads), then run `tools/publish-apk.sh <file.apk>`. It makes the GitHub release and updates the
+website's download page. The script refuses locally built APKs: they carry the upload key, so
+people who installed one couldn't update from Google Play.
 
 ### End-to-end test
 `tools/mirrorsim/run.sh` drives a running Mirrora on an emulator or TV over adb. It runs the
