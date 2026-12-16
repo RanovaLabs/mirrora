@@ -69,6 +69,7 @@ identity for the Allow/Deny prompt; `--remote` sets the session id. Run it again
 - `docs/`: the website (GitHub Pages).
 - `store/`: Play Store listing text and graphics, with their HTML sources.
 - `tools/mirrorsim/`: end-to-end test sender (see above).
+- `tools/qr/`: makes the QR code on the About screen.
 
 ## Limitations
 - **Standby:** many TVs pause all apps in standby, so the TV can't be woken over the network

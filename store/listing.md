@@ -54,6 +54,43 @@ Help and setup tips: ranovalabs.github.io/mirrora/support.html
 
 AirPlay, iPhone, iPad and Mac are trademarks of Apple Inc., registered in the U.S. and other countries. Mirrora is an independent app by Ranova Labs and is not affiliated with, sponsored or endorsed by Apple Inc.
 
+## Release notes (1.2)
+<en-US>
+• Fixed: the app could freeze on some TVs if you left it while mirroring was starting
+• Fixed: a rare crash when mirroring stops
+• Need help? Scan the new code on the About screen with your phone
+</en-US>
+<de-DE>
+• Behoben: Auf manchen TVs konnte die App einfrieren, wenn man sie beim Start der Übertragung verließ
+• Behoben: seltener Absturz beim Beenden der Übertragung
+• Hilfe nötig? Scanne den neuen Code unter „Info“ mit deinem Handy
+</de-DE>
+<es-ES>
+• Corregido: la app podía bloquearse en algunos televisores al salir mientras empezaba la duplicación
+• Corregido: un cierre inesperado poco frecuente al terminar la duplicación
+• ¿Necesitas ayuda? Escanea con el móvil el nuevo código de la pantalla Información
+</es-ES>
+<es-419>
+• Corregido: la app podía bloquearse en algunos televisores al salir mientras empezaba la duplicación
+• Corregido: un cierre inesperado poco frecuente al terminar la duplicación
+• ¿Necesitas ayuda? Escanea con el celular el nuevo código de la pantalla Información
+</es-419>
+<fr-FR>
+• Corrigé : l'appli pouvait se figer sur certaines TV si vous la quittiez au démarrage de la recopie
+• Corrigé : un plantage rare à l'arrêt de la recopie
+• Besoin d'aide ? Scannez le nouveau code de l'écran À propos avec votre téléphone
+</fr-FR>
+<pt-BR>
+• Corrigido: o app podia travar em algumas TVs ao sair enquanto o espelhamento começava
+• Corrigido: uma falha rara ao encerrar o espelhamento
+• Precisa de ajuda? Escaneie com o celular o novo código da tela Sobre
+</pt-BR>
+<hi-IN>
+• ठीक किया: मिररिंग शुरू होते समय ऐप से बाहर जाने पर कुछ टीवी पर ऐप अटक सकता था
+• ठीक किया: मिररिंग बंद होने पर कभी-कभार होने वाला क्रैश
+• मदद चाहिए? "जानकारी" स्क्रीन पर नया कोड फ़ोन से स्कैन करें
+</hi-IN>
+
 ## Release notes (1.1)
 • Fixed: music and mirroring audio could go silent after a few minutes
 • Smoother sound on busy Wi-Fi: lost packets no longer cause clicks or stalls

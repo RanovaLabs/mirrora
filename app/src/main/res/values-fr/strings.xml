@@ -17,7 +17,8 @@
     <string name="overlay_adb">Ce téléviseur n\'a pas de réglage « Afficher par-dessus d\'autres applis ». Accordez-le depuis un ordinateur :\nadb shell appops set %1$s SYSTEM_ALERT_WINDOW allow</string>
     <string name="about_button">À propos</string>
     <string name="about_title">À propos de Mirrora</string>
-    <string name="about_body">Mirrora %1$s par Ranova Labs\nranovalabs.github.io/mirrora · ranovalabs@icloud.com\nPolitique de confidentialité : ranovalabs.github.io/mirrora/privacy.html\n\n</string>
+    <string name="about_body">Mirrora %1$s par Ranova Labs\nranovalabs.github.io/mirrora/support.html · ranovalabs@icloud.com\nPolitique de confidentialité : ranovalabs.github.io/mirrora/privacy.html\n\n</string>
+    <string name="about_scan">Scannez pour obtenir de l’aide et des conseils d’installation</string>
     <string name="about_close">Fermer</string>
     <string name="settings_button">Réglages</string>
     <string name="settings_title">Réglages</string>

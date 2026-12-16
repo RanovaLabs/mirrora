@@ -17,7 +17,8 @@
     <string name="overlay_adb">This TV has no settings screen for “Display over other apps”. Grant it from a computer:\nadb shell appops set %1$s SYSTEM_ALERT_WINDOW allow</string>
     <string name="about_button">About</string>
     <string name="about_title">About Mirrora</string>
-    <string name="about_body">Mirrora %1$s by Ranova Labs\nranovalabs.github.io/mirrora · ranovalabs@icloud.com\nPrivacy policy: ranovalabs.github.io/mirrora/privacy.html\n\n</string>
+    <string name="about_body">Mirrora %1$s by Ranova Labs\nranovalabs.github.io/mirrora/support.html · ranovalabs@icloud.com\nPrivacy policy: ranovalabs.github.io/mirrora/privacy.html\n\n</string>
+    <string name="about_scan">Scan for help and setup tips</string>
     <string name="about_close">Close</string>
     <string name="settings_button">Settings</string>
     <string name="settings_title">Settings</string>

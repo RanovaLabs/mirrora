@@ -9,8 +9,12 @@ import android.view.Surface;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 /**
  * Hardware H.264 decoder for the AirPlay screen-mirroring stream.
@@ -39,11 +43,28 @@ final class VideoRenderer {
     /** How long to wait for a decoder input buffer before giving up on a frame. */
     private static final long LIVE_INPUT_TIMEOUT_US = 500_000;
     private static final long REPLAY_INPUT_TIMEOUT_US = 1_000_000;
+    /** The longest the main thread may wait for the decoder to let go of a dying surface. */
+    private static final long DETACH_TIMEOUT_MS = 1_000;
 
     private final Listener listener;
-    private final ExecutorService replayExecutor = Executors.newSingleThreadExecutor();
+    private final ExecutorService surfaceExecutor = Executors.newSingleThreadExecutor();
 
-    private Surface surface;
+    /** One attachment of a surface. SurfaceView reuses its Surface object, so identity is ours. */
+    private static final class Target {
+        final Surface surface;
+
+        Target(Surface surface) {
+            this.surface = surface;
+        }
+    }
+
+    /** Where to draw. Written by the main thread without the lock, so it can never wait on it. */
+    private volatile Target target = new Target(null);
+
+    // Everything below is guarded by "this". Decoder calls can take seconds on a slow TV, so the
+    // main thread must never take this lock.
+    /** The target {@link #codec} was started for. */
+    private Target codecTarget;
     private MediaCodec codec;
     private Thread outputThread;
     private byte[] config;
@@ -58,25 +79,40 @@ final class VideoRenderer {
     }
 
     /**
-     * Called on the main thread. Detaching is synchronous (the decoder must stop drawing before
-     * the surface is destroyed); attaching replays on a worker so a long replay can't freeze the UI.
+     * Called on the main thread. The decoder is swapped on a worker, because starting or stopping
+     * one can take seconds and the screen would freeze (seen in Play's ANR reports). Detaching
+     * waits briefly, since the decoder should stop drawing before the surface is destroyed.
      */
     void setSurface(Surface surface) {
-        synchronized (this) {
-            if (surface == this.surface) {
-                return; // the activity reports the same surface from more than one callback
-            }
-            this.surface = surface;
-            releaseCodec();
+        if (surface == target.surface) {
+            return; // the activity reports the same surface from more than one callback
         }
-        if (surface != null) {
-            replayExecutor.execute(() -> {
-                synchronized (this) {
-                    if (this.surface == surface && codec == null && config != null) {
-                        startAndReplay();
-                    }
-                }
-            });
+        target = new Target(surface);
+        Future<?> applied = surfaceExecutor.submit(this::applyTarget);
+        if (surface == null) {
+            try {
+                applied.get(DETACH_TIMEOUT_MS, TimeUnit.MILLISECONDS);
+            } catch (TimeoutException e) {
+                Log.w(TAG, "Decoder is slow to let go of the surface; not waiting");
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            } catch (ExecutionException e) {
+                Log.w(TAG, "Failed to detach the surface", e);
+            }
+        }
+    }
+
+    private synchronized void applyTarget() {
+        releaseIfRetargeted();
+        if (codec == null && target.surface != null && config != null) {
+            startAndReplay();
+        }
+    }
+
+    /** Drops a decoder that draws to a surface we've since left. */
+    private void releaseIfRetargeted() {
+        if (codec != null && codecTarget != target) {
+            releaseCodec();
         }
     }
 
@@ -89,23 +125,28 @@ final class VideoRenderer {
                 config = annexB;
                 clearGop();
                 releaseCodec();
-                if (surface != null) {
+                if (target.surface != null) {
                     startCodec();
                 }
             }
             return;
         }
+        releaseIfRetargeted(); // applyTarget() then restarts it on the new surface
         record(annexB);
+        if (codec == null && target.surface != null && gop.size() == 1) {
+            startAndReplay(); // a fresh keyframe, and the last decoder failed: try again
+            return;
+        }
         if (codec != null && !queue(annexB, LIVE_INPUT_TIMEOUT_US)) {
             Log.w(TAG, "Decoder stalled or failed; restarting from the last keyframe");
             releaseCodec();
-            if (surface != null) {
+            if (target.surface != null) {
                 startAndReplay();
             }
         }
     }
 
-    /** Stream ended: drop the decoder and forget the stream. */
+    /** Stream ended: drop the decoder and forget the stream. Never call this on the main thread. */
     synchronized void stop() {
         releaseCodec();
         clearGop();
@@ -115,6 +156,9 @@ final class VideoRenderer {
     private void startAndReplay() {
         startCodec();
         for (byte[] frame : gop) {
+            if (codecTarget != target) {
+                return; // the screen changed meanwhile; applyTarget() is queued and takes over
+            }
             if (!queue(frame, REPLAY_INPUT_TIMEOUT_US)) {
                 Log.w(TAG, "Replay failed; waiting for the next keyframe");
                 releaseCodec();
@@ -149,6 +193,11 @@ final class VideoRenderer {
     }
 
     private void startCodec() {
+        Target t = target;
+        if (t.surface == null) {
+            return; // detached since the caller looked
+        }
+        codecTarget = t;
         int split = secondStartCode(config);
         if (split < 0) {
             Log.w(TAG, "Config without PPS, ignoring");
@@ -163,7 +212,7 @@ final class VideoRenderer {
                 format.setInteger(MediaFormat.KEY_LOW_LATENCY, 1);
             }
             MediaCodec c = MediaCodec.createDecoderByType(MIME);
-            c.configure(format, surface, null, 0);
+            c.configure(format, t.surface, null, 0);
             c.start();
             codec = c;
             outputThread = new Thread(() -> drain(c), "mirror-video-out");
@@ -191,7 +240,12 @@ final class VideoRenderer {
                     return;
                 }
             } else if (index == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
-                MediaFormat f = c.getOutputFormat();
+                MediaFormat f;
+                try {
+                    f = c.getOutputFormat();
+                } catch (IllegalStateException e) {
+                    return; // codec stopped in between (seen in Play's crash reports)
+                }
                 int w = f.getInteger(MediaFormat.KEY_WIDTH);
                 int h = f.getInteger(MediaFormat.KEY_HEIGHT);
                 if (f.containsKey("crop-right") && f.containsKey("crop-left")) {

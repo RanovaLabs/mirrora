@@ -371,11 +371,30 @@ public class MainActivity extends Activity implements AirPlayService.Listener {
         TextView body = new TextView(this);
         body.setText(text);
         body.setTextSize(13);
-        body.setPadding(pad, pad / 2, pad, pad);
+        body.setPadding(0, pad / 2, 0, 0);
+
+        // Nobody types a web address with a TV remote: let a phone open the support page.
+        android.widget.ImageView qr = new android.widget.ImageView(this);
+        qr.setImageResource(R.drawable.qr_support);
+        qr.setContentDescription(getString(R.string.about_scan));
+        TextView scan = new TextView(this);
+        scan.setText(R.string.about_scan);
+        scan.setTextSize(16);
+        scan.setPadding(pad, 0, 0, 0);
+        android.widget.LinearLayout help = new android.widget.LinearLayout(this);
+        help.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        help.addView(qr);
+        help.addView(scan);
+
+        android.widget.LinearLayout content = new android.widget.LinearLayout(this);
+        content.setOrientation(android.widget.LinearLayout.VERTICAL);
+        content.setPadding(pad, pad / 2, pad, pad);
+        content.addView(help);
+        content.addView(body);
         // Focusable so the remote's up/down keys scroll the text.
         android.widget.ScrollView scroll = new android.widget.ScrollView(this);
         scroll.setFocusable(true);
-        scroll.addView(body);
+        scroll.addView(content);
 
         new android.app.AlertDialog.Builder(this)
                 .setTitle(R.string.about_title)

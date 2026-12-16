@@ -404,11 +404,15 @@ public class AirPlayService extends Service {
     private void stopServer() {
         AirPlayServer s = server;
         server = null;
-        if (s != null) {
-            serverExecutor.execute(s::stop);
-        }
-        videoRenderer.stop();
-        audioRenderer.stop();
+        // Stopping a decoder can take seconds on a slow TV, so not on the main thread. The next
+        // startServer() queues behind this, so it can't cut off the new receiver's streams.
+        serverExecutor.execute(() -> {
+            if (s != null) {
+                s.stop();
+            }
+            videoRenderer.stop();
+            audioRenderer.stop();
+        });
         mediaController.stop();
     }
 
