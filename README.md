@@ -79,6 +79,13 @@ identity for the Allow/Deny prompt; `--remote` sets the session id. Run it again
   "ask before connecting" is the access control instead).
   It isn't Apple-certified and could break with a future iOS release.
 
+## Support Mirrora
+Mirrora is free, with no ads and nothing to buy. If you enjoy it, you can leave a tip
+on [Ko-fi](https://ko-fi.com/kasunrmw), [Buy Me a Coffee](https://buymeacoffee.com/kasunrmw)
+or [GitHub Sponsors](https://github.com/sponsors/RanovaLabs). Tips are optional and unlock nothing.
+
+Bug reports and Play Store ratings help just as much.
+
 ## Licence
 Mirrora is free software under the [GNU General Public License v3](LICENSE).
 Copyright © 2026 Ranova Labs Ltd.
